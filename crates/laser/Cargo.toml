@@ -1,0 +1,22 @@
+[package]
+name = "laser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+serial = ["dep:serialport", "dep:tokio"]
+
+[dependencies]
+anyhow.workspace = true
+toml_edit = "=0.22.27"
+kepler-core = { path = "../kepler-core" }
+serialport = { version = "4.7", default-features = false, optional = true }
+tokio = { workspace = true, features = ["rt", "macros", "signal", "time"], optional = true }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "laser-tool"
+required-features = ["serial"]

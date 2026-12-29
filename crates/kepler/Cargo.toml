@@ -1,0 +1,69 @@
+[package]
+name = "kepler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+companion-video = ["jetson", "owner", "video-proof"]
+# Separate Jetson proof. Camera and audio only, no neck driver.
+video-proof = ["eyes/detect", "silero", "dep:webrtc", "dep:gstreamer", "dep:gstreamer-app"]
+owner = ["eyes/owner"]
+# Live camera and GPU object detection. Jetson only: needs the Orbbec SDK,
+# TensorRT and CUDA (see crates/eyes/README.md). Without it the eyes log
+# "camera disabled" and the web page shows a placeholder.
+jetson = ["laser/serial", "eyes/detect", "neck-serial"]
+neck-serial = ["dep:neck", "neck/serial"]
+speaker-id = ["dep:sherpa-onnx"]
+# Silero VAD speech detection in the ears (`[ears] detector = "silero"`).
+silero = ["ears/silero"]
+
+[dependencies]
+laser = { path = "../laser" }
+webrtc = { version = "=0.14.0", optional = true }
+gstreamer = { version = "=0.23.7", optional = true }
+gstreamer-app = { version = "=0.23.5", optional = true }
+sherpa-onnx = { version = "=2.0.4", optional = true }
+kepler-openai = { path = "../kepler-openai" }
+kepler-core = { path = "../kepler-core" }
+ears = { path = "../ears" }
+mouth = { path = "../mouth" }
+brain = { path = "../brain" }
+eyes = { path = "../eyes" }
+neck = { path = "../neck", optional = true }
+screen = { path = "../screen" }
+memory = { path = "../memory" }
+anyhow.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[example]]
+name = "follow_test"
+required-features = ["jetson"]
+
+[[example]]
+name = "companion_test"
+required-features = ["jetson", "silero"]
+
+[lints]
+workspace = true
+
+[[example]]
+name = "owner_stress"
+required-features = ["owner", "silero"]
+
+[[example]]
+name = "video_test"
+required-features = ["video-proof"]
+
+[[example]]
+name = "laser_calibrate"
+required-features = ["jetson"]
+
+[[example]]
+name = "challenge_test"
+required-features = ["silero"]

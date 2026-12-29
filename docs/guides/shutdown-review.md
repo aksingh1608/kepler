@@ -1,0 +1,12 @@
+# Later supervised shutdown review
+
+This is a checklist for a separate, explicitly authorized session after the motor-off checks. It is not part of the vision test. No powered or serial command is needed to read the checklist.
+
+1. Establish an independent, reachable motor supply cutoff. Keep the pointer physically disconnected. USB power to the pointer is independent of 12 V. Verify cable slack, centre, mechanical clearance and existing calibration. Keep the boot service inactive. No person should touch the head during the run.
+2. Review the narrowest approved sector and stop method before power-up. Confirm the wrapper owns the run and its new log. First inspect a pre-arm exit. Expect “Head was never armed in this run” only with a complete log and no arm attempt. A missing log is inconclusive.
+3. On a separate supervised run, watch for HEAD arm attempt before following and check movement stays in the approved sector. Stop from the other laptop terminal using `scripts/demo-stop.sh`. No new tracking goal should be accepted. On normal stop with safe feedback, watch the slow return to centre.
+4. Require HEAD release verified after the last attempt. A normal park should also give “Parked: pan … tilt …, torque off on both servos.” Compare the full ordered log and wrapper summary. An error may prevent a park even when the release was verified. Stopped audio, a silent motor, a dead process or a successful write is insufficient evidence.
+5. On another approved run repeat with Ctrl-C in the attached SSH terminal during an answer. Verify microphone EOF, closing video and repeated stop requests do not cause an early summary. Keep serial loss, obstructed travel, overheating, power loss and process-kill cases in simulation. Never provoke them on hardware.
+6. On unexpected movement, any hazard, a missing final confirmation, an unresponsive process or an unconfirmed alarm, **switch off the 12 V manually immediately**. Do not wait for software in an emergency. Isolate USB independently if the pointer could be powered. Leave supplies off until reviewed.
+
+The motion thread owns the head. A safety fault bypasses parking. Normal parking has a 20 s deadline and uses the existing checked feedback and unchanged motion profile. A separate bounded release writes both axes and reads both torque registers on up to three rounds. An unwinding thread attempts release. SIGKILL, process abort, kernel failure, failed power and a blocked or broken link can defeat cleanup. No software deadline can guarantee a physical cutoff.

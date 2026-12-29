@@ -1,0 +1,60 @@
+[package]
+name = "eyes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+owner = ["dep:ort", "dep:image"]
+# Optional CPU comparison on recorded images, no Jetson SDK required.
+onnx-test = ["dep:protobuf", "dep:onnx-protobuf", "dep:ort", "dep:image"]
+# Orbbec depth camera support. Jetson only: needs the Orbbec SDK v2 installed
+# (see README.md). Off by default so the laptop build works without it.
+orbbec = ["dep:orbbec", "dep:orbbec-sys", "dep:image"]
+# Object detection on the GPU with TensorRT, and the live camera + detector
+# part. Jetson only: needs the TensorRT and CUDA dev packages (see README.md).
+detect = ["dep:protobuf", "dep:onnx-protobuf", "orbbec", "dep:tensorrt-infer", "dep:bytemuck", "dep:font8x8", "dep:rustix"]
+
+[dependencies]
+# Generated ONNX bindings require the matching protobuf runtime.
+protobuf = { version = "=3.4.0", optional = true }
+onnx-protobuf = { version = "0.2.3", optional = true }
+ort = { version = "=2.0.0-rc.11", optional = true, default-features = false, features = ["std", "load-dynamic"] }
+kepler-core = { path = "../kepler-core" }
+anyhow.workspace = true
+tokio = { workspace = true, features = ["macros"] }
+tracing.workspace = true
+orbbec = { version = "0.1.0", optional = true }
+orbbec-sys = { version = "0.1.0", optional = true }
+image = { version = "0.25", optional = true, default-features = false, features = ["png", "jpeg"] }
+tensorrt-infer = { version = "0.1.0", optional = true }
+bytemuck = { version = "1", optional = true }
+font8x8 = { version = "0.3", optional = true }
+rustix = { version = "1", optional = true, features = ["time"] }
+
+[[example]]
+name = "camera_test"
+required-features = ["orbbec"]
+
+[[example]]
+name = "detect_test"
+required-features = ["detect"]
+
+[[example]]
+name = "person_test"
+required-features = ["detect"]
+
+[dev-dependencies]
+# Lets the examples print the camera and detector log lines.
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
+
+[[example]]
+name = "compare_detectors"
+required-features = ["onnx-test"]
+
+[[example]]
+name = "owner_check"
+required-features = ["owner"]

@@ -1,0 +1,18 @@
+[Unit]
+Description=Kepler hands-free room companion
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Kepler
+ExecStart=%h/Kepler/target/release/kepler --room
+Restart=on-failure
+RestartSec=15
+KillSignal=SIGINT
+KillMode=mixed
+TimeoutStopSec=10
+UMask=0077
+StandardInput=null
+
+[Install]
+WantedBy=default.target

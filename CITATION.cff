@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite Kepler using this record."
+title: Kepler
+type: software
+authors:
+  - family-names: Singh
+    given-names: Aryan Kumar
+repository-code: "https://github.com/aksingh1608/kepler"
+url: "https://aksingh1608.github.io/kepler/"
+license: MIT

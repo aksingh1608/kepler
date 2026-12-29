@@ -1,0 +1,17 @@
+[Unit]
+Description=Kepler companion
+After=network-online.target sound.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Kepler
+Environment=OB_SDK_ROOT=%h/opt/OrbbecSDK_v2.10.6
+Environment=LD_LIBRARY_PATH=%h/opt/OrbbecSDK_v2.10.6/lib
+UMask=0077
+ExecStart=/usr/bin/flock -n -F %h/.kepler.lock %h/Kepler/target/release/kepler --companion run
+KillSignal=SIGINT
+TimeoutStopSec=60
+Restart=no
+
+[Install]
+WantedBy=default.target

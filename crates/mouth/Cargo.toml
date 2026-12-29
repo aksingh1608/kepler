@@ -1,0 +1,13 @@
+[package]
+name = "mouth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio = { workspace = true, features = ["process", "io-util", "time"] }
+kepler-core = { path = "../kepler-core" }
+anyhow.workspace = true
+
+[lints]
+workspace = true

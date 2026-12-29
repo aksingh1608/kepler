@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kepler's eyes</title>
+<style>
+  :root { color-scheme: dark; --bg: #111418; --panel: #1b2027; --text: #e6e9ee; --dim: #8b95a3; --accent: #5ab0ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 10px 16px; display: flex; gap: 16px; align-items: baseline; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  #connection { color: var(--dim); font-size: 13px; }
+  main { display: flex; gap: 16px; padding: 0 16px 16px; align-items: flex-start; flex-wrap: wrap; }
+  #view { position: relative; flex: 1 1 640px; min-width: 320px; background: #000; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; }
+  #picture { width: 100%; height: 100%; display: block; object-fit: contain; }
+  #placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--dim); font-size: 17px; }
+  aside { flex: 0 1 300px; min-width: 260px; display: flex; flex-direction: column; gap: 16px; }
+  section { background: var(--panel); border-radius: 6px; padding: 12px 14px; }
+  h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 3px 0; }
+  td.num { text-align: right; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+  .big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .unit { font-size: 14px; color: var(--dim); font-weight: 400; }
+  .row { display: flex; gap: 24px; }
+  .small { color: var(--dim); font-size: 13px; }
+  #objects .empty { color: var(--dim); }
+</style>
+</head>
+<body>
+<header><h1>Kepler's eyes</h1><span id="connection">connecting…</span></header>
+<main>
+  <div id="view">
+    <canvas id="picture" width="1280" height="720"></canvas>
+    <div id="placeholder">Waiting for the camera…</div>
+  </div>
+  <aside>
+    <section>
+      <h2>Performance</h2>
+      <div class="row">
+        <div><div class="big" id="fps">–</div><div class="small">frames per second</div></div>
+        <div><div class="big" id="latency">–</div><div class="small">capture to display</div></div>
+      </div>
+      <table class="small" style="margin-top:8px">
+        <tr><td>p95 capture to display</td><td class="num" id="p95">–</td></tr>
+        <tr><td>camera + detector</td><td class="num" id="detect">–</td></tr>
+        <tr><td>JPEG encode</td><td class="num" id="encode">–</td></tr>
+        <tr><td>network + decode + draw</td><td class="num" id="deliver">–</td></tr>
+        <tr><td>detector frame rate</td><td class="num" id="eyesfps">–</td></tr>
+        <tr><td>clock ping round trip</td><td class="num" id="rtt">–</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>Objects in view</h2>
+      <table id="objects"><tr><td class="empty">none</td></tr></table>
+    </section>
+  </aside>
+</main>
+<script>
+"use strict";
+const canvas = document.getElementById("picture");
+const ctx = canvas.getContext("2d");
+const placeholder = document.getElementById("placeholder");
+const $ = (id) => document.getElementById(id);
+
+// Wall clock in ms with sub-millisecond precision.
+const nowMs = () => performance.timeOrigin + performance.now();
+
+// The robot's clock minus ours, from the ping with the shortest round trip
+// among the last few. Needed to compare the capture time with our display time.
+let clockSamples = [];
+let clockOffset = null;
+let bestRtt = null;
+
+// Stats gathered since the last report.
+let drawn = [];          // display times
+let latencies = [];
+let detectMs = [], encodeMs = [], deliverMs = [];
+let lastReport = nowMs();
+
+let socket = null;
+let generation = 0;
+let latest = null;       // newest undecoded frame message
+let decoding = false;
+
+const PALETTE = ["#ff4d4d", "#4dd64d", "#4d8cff", "#ffc800", "#ff4dff", "#00dcdc", "#ff8c1a", "#b38cff"];
+function colourFor(label) {
+  let h = 0;
+  for (const c of label) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+const metres = (mm) => mm == null ? "no depth" : (mm / 1000).toFixed(2) + " m";
+const mean = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN;
+function p95(a) {
+  if (!a.length) return NaN;
+  const s = [...a].sort((x, y) => x - y);
+  return s[Math.min(s.length - 1, Math.floor(s.length * 0.95))];
+}
+const ms = (x) => isNaN(x) ? "–" : x.toFixed(0) + " ms";
+
+function connect() {
+  socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  socket.binaryType = "arraybuffer";
+  socket.onopen = () => {
+    $("connection").textContent = "connected";
+    clockSamples = [];
+    clockOffset = null;
+    // A few quick pings to get the clock offset early.
+    for (let i = 0; i < 5; i++) setTimeout(ping, i * 100);
+  };
+  socket.onclose = () => {
+    $("connection").textContent = "disconnected, retrying…";
+    showPlaceholder("Kepler is not reachable. Retrying…");
+    setTimeout(connect, 1000);
+  };
+  socket.onmessage = (event) => {
+    if (typeof event.data === "string") {
+      const msg = JSON.parse(event.data);
+      if (msg.type === "pong") onPong(msg);
+      else if (msg.type === "status") showPlaceholder(msg.message);
+      return;
+    }
+    // Keep only the newest frame; an older undecoded one is skipped (and acked).
+    if (latest) send({ type: "ack" });
+    latest = { data: event.data, received: nowMs() };
+    if (!decoding) decodeNext();
+  };
+}
+
+function send(msg) {
+  if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
+}
+function ping() { send({ type: "ping", client_ms: nowMs() }); }
+
+function onPong(msg) {
+  const now = nowMs();
+  const rtt = now - msg.client_ms;
+  clockSamples.push({ rtt, offset: msg.server_ms - (msg.client_ms + now) / 2 });
+  if (clockSamples.length > 10) clockSamples.shift();
+  const best = clockSamples.reduce((a, b) => (b.rtt < a.rtt ? b : a));
+  clockOffset = best.offset;
+  bestRtt = best.rtt;
+}
+
+function showPlaceholder(text) {
+  generation++;
+  if (latest) send({ type: "ack" });
+  latest = null;
+  placeholder.textContent = text;
+  placeholder.style.display = "flex";
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  updateObjects([]);
+}
+
+async function decodeNext() {
+  decoding = true;
+  while (latest) {
+    const { data, received } = latest;
+    const started = generation;
+    const source = socket;
+    latest = null;
+    const view = new DataView(data);
+    const headerLen = view.getUint32(0, true);
+    const header = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, headerLen)));
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(new Blob([new Uint8Array(data, 4 + headerLen)], { type: "image/jpeg" }));
+    } catch (e) {
+      if (source === socket) send({ type: "ack" });
+      continue;
+    }
+    if (started !== generation) {
+      bitmap.close();
+      if (source === socket) send({ type: "ack" });
+      continue;
+    }
+    draw(header, bitmap);
+    bitmap.close();
+    const shown = nowMs();
+    send({ type: "ack" });
+    record(header, shown);
+  }
+  decoding = false;
+}
+
+function draw(header, bitmap) {
+  if (canvas.width !== header.width || canvas.height !== header.height) {
+    canvas.width = header.width;
+    canvas.height = header.height;
+  }
+  placeholder.style.display = "none";
+  ctx.drawImage(bitmap, 0, 0);
+  const scale = header.width / 1280;
+  const line = Math.max(2, 3 * scale);
+  const font = Math.round(20 * Math.max(scale, 0.6));
+  ctx.font = `600 ${font}px system-ui, sans-serif`;
+  ctx.textBaseline = "top";
+  for (const o of header.objects) {
+    const b = o.bbox, colour = colourFor(o.label);
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = line;
+    ctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+  }
+  // Labels after boxes, most confident last so it ends up on top.
+  for (const o of [...header.objects].reverse()) {
+    const b = o.bbox, colour = colourFor(o.label);
+    const text = `${o.label} ${o.confidence.toFixed(2)}  ${metres(o.distance_mm)}`;
+    const w = ctx.measureText(text).width + 10, h = font + 8;
+    const y = b.y0 >= h ? b.y0 - h : b.y0;
+    ctx.fillStyle = colour;
+    ctx.fillRect(b.x0, y, w, h);
+    ctx.fillStyle = "#000";
+    ctx.fillText(text, b.x0 + 5, y + 4);
+  }
+  updateObjects(header.objects);
+  $("eyesfps").textContent = header.eyes_fps.toFixed(0) + " fps";
+}
+
+let lastObjectsKey = "";
+function updateObjects(objects) {
+  const key = objects.map((o) => `${o.label}${o.distance_mm}${o.confidence.toFixed(2)}`).join("|");
+  if (key === lastObjectsKey) return;
+  lastObjectsKey = key;
+  const table = $("objects");
+  if (!objects.length) {
+    table.innerHTML = '<tr><td class="empty">none</td></tr>';
+    return;
+  }
+  const sorted = [...objects].sort((a, b) => (a.distance_mm ?? 1e9) - (b.distance_mm ?? 1e9));
+  table.innerHTML = sorted.map((o) =>
+    `<tr><td><span class="swatch" style="background:${colourFor(o.label)}"></span>${o.label}</td>` +
+    `<td class="num">${metres(o.distance_mm)}</td><td class="num small">${Math.round(o.confidence * 100)}%</td></tr>`
+  ).join("");
+}
+
+function record(header, shown) {
+  drawn.push(shown);
+  detectMs.push(header.processed_at_ms - header.captured_at_ms);
+  encodeMs.push(header.encoded_at_ms - header.processed_at_ms);
+  if (clockOffset !== null) {
+    latencies.push(shown + clockOffset - header.captured_at_ms);
+    deliverMs.push(shown + clockOffset - header.encoded_at_ms);
+  }
+}
+
+// Every 2 s: update the numbers on the page and report them to Kepler.
+setInterval(() => {
+  const now = nowMs();
+  const secs = (now - lastReport) / 1000;
+  lastReport = now;
+  const stats = {
+    type: "stats",
+    fps: drawn.length / secs,
+    latency_mean_ms: mean(latencies),
+    latency_p95_ms: p95(latencies),
+    detect_ms: mean(detectMs),
+    encode_ms: mean(encodeMs),
+    deliver_ms: mean(deliverMs),
+    rtt_ms: bestRtt ?? NaN,
+  };
+  $("fps").innerHTML = drawn.length ? `${stats.fps.toFixed(1)}` : "–";
+  $("latency").innerHTML = isNaN(stats.latency_mean_ms) ? "–" : `${stats.latency_mean_ms.toFixed(0)}<span class="unit"> ms</span>`;
+  $("p95").textContent = ms(stats.latency_p95_ms);
+  $("detect").textContent = ms(stats.detect_ms);
+  $("encode").textContent = ms(stats.encode_ms);
+  $("deliver").textContent = ms(stats.deliver_ms);
+  $("rtt").textContent = ms(stats.rtt_ms);
+  if (drawn.length) {
+    // JSON has no NaN; send nulls as 0 only for values we lack.
+    for (const k of Object.keys(stats)) if (typeof stats[k] === "number" && isNaN(stats[k])) stats[k] = 0;
+    send(stats);
+  }
+  drawn = []; latencies = []; detectMs = []; encodeMs = []; deliverMs = [];
+}, 2000);
+
+setInterval(ping, 1000);
+connect();
+</script>
+</body>
+</html>

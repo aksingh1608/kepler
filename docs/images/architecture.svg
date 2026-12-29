@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 568" role="img" aria-labelledby="title detail">
+<title id="title">Kepler signal paths</title>
+<desc id="detail">The Jetson detects speech. Cloud transcription returns text for the local wake check. Live voice uses cloud audio. The local camera tracker controls motion. The cloud can request picture, search and pointing tools.</desc>
+<style>text{font:600 17px sans-serif;fill:#162f32;text-anchor:middle}.cap{font:700 15px monospace;letter-spacing:2px}.small{font:14px sans-serif}@media(prefers-reduced-motion:reduce){circle{display:none}}</style>
+<rect width="1100" height="568" rx="22" fill="#f3f5ef"/>
+<path d="M804 0H1078Q1100 0 1100 22V546Q1100 568 1078 568H804Z" fill="#fce7d7"/>
+<path d="M804 0V568" stroke="#ad6440" stroke-dasharray="6 6"/>
+<text x="120" y="40" class="cap">JETSON · LOCAL</text><text x="947" y="40" class="cap">CLOUD</text>
+<marker id="a0" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#197466" d="M0 0L6 3L0 6Z"/></marker>
+<marker id="a1" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#b54315" d="M0 0L6 3L0 6Z"/></marker>
+<path d="M184 104H225" stroke="#197466" fill="none" stroke-width="2.3" marker-end="url(#a0)"/><circle r="4.3" fill="#197466"><animateMotion path="M184 104H225" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M379 104H835" stroke="#b54315" fill="none" stroke-width="2.3" marker-end="url(#a1)"/><circle r="4.3" fill="#b54315"><animateMotion path="M379 104H835" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M940 136V164H502V198" stroke="#b54315" fill="none" stroke-width="2.3" marker-end="url(#a1)"/><circle r="4.3" fill="#b54315"><animateMotion path="M940 136V164H502V198" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M579 230H835" stroke="#b54315" fill="none" stroke-width="2.3" marker-end="url(#a1)"/><circle r="4.3" fill="#b54315"><animateMotion path="M579 230H835" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M835 250H654V288H107V262" stroke="#b54315" fill="none" stroke-width="2.3" marker-end="url(#a1)"/><circle r="4.3" fill="#b54315"><animateMotion path="M835 250H654V288H107V262" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M184 374H225" stroke="#197466" fill="none" stroke-width="2.3" marker-end="url(#a0)"/><circle r="4.3" fill="#197466"><animateMotion path="M184 374H225" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M379 374H425" stroke="#197466" fill="none" stroke-width="2.3" marker-end="url(#a0)"/><circle r="4.3" fill="#197466"><animateMotion path="M379 374H425" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M579 374H620" stroke="#197466" fill="none" stroke-width="2.3" marker-end="url(#a0)"/><circle r="4.3" fill="#197466"><animateMotion path="M579 374H620" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M107 406V498H225" stroke="#197466" fill="none" stroke-width="2.3" marker-end="url(#a0)"/><circle r="4.3" fill="#197466"><animateMotion path="M107 406V498H225" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M379 498H502V406" stroke="#197466" fill="none" stroke-width="2.3" marker-end="url(#a0)"/><circle r="4.3" fill="#197466"><animateMotion path="M379 498H502V406" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M940 262V463" stroke="#b54315" fill="none" stroke-width="2.3" marker-end="url(#a1)"/><circle r="4.3" fill="#b54315"><animateMotion path="M940 262V463" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M835 498H790V439H302V466" stroke="#b54315" fill="none" stroke-width="2.3" marker-end="url(#a1)"/><circle r="4.3" fill="#b54315"><animateMotion path="M835 498H790V439H302V466" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M379 515H425" stroke="#197466" fill="none" stroke-width="2.3" marker-end="url(#a0)"/><circle r="4.3" fill="#197466"><animateMotion path="M379 515H425" dur="2.9s" repeatCount="indefinite"/></circle>
+<path d="M379 527V548H940V530" stroke="#b54315" fill="none" stroke-width="2.3" marker-end="url(#a1)"/><circle r="4.3" fill="#b54315"><animateMotion path="M379 527V548H940V530" dur="2.9s" repeatCount="indefinite"/></circle>
+<rect x="30" y="72" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="107" y="102">Microphones</text><text x="107" y="122" class="small">ReSpeaker</text>
+<rect x="225" y="72" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="302" y="102">Speech detector</text><text x="302" y="122" class="small">Silero · ears</text>
+<rect x="835" y="72" width="210" height="64" rx="11" fill="#fff" stroke="#d18a63"/><text x="940" y="102">Transcription</text><text x="940" y="122" class="small">OpenAI</text>
+<rect x="425" y="198" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="502" y="228">Wake word</text><text x="502" y="248" class="small">local text check</text>
+<rect x="835" y="198" width="210" height="64" rx="11" fill="#fff" stroke="#d18a63"/><text x="940" y="228">Live voice</text><text x="940" y="248" class="small">OpenAI or Google</text>
+<rect x="30" y="198" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="107" y="228">Speaker</text><text x="107" y="248" class="small">mouth</text>
+<rect x="30" y="342" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="107" y="372">Depth camera</text><text x="107" y="392" class="small">colour + depth</text>
+<rect x="225" y="342" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="302" y="372">Person detector</text><text x="302" y="392" class="small">eyes · D-FINE-S</text>
+<rect x="425" y="342" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="502" y="372">Tracker</text><text x="502" y="392" class="small">kepler-core</text>
+<rect x="620" y="342" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="697" y="372">Neck servos</text><text x="697" y="392" class="small">pan + tilt</text>
+<rect x="225" y="466" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="302" y="496">Local tools</text><text x="302" y="516" class="small">look · search · point</text>
+<rect x="425" y="466" width="154" height="64" rx="11" fill="#fff" stroke="#93b7b0"/><text x="502" y="496">Laser pointer</text><text x="502" y="516" class="small">ESP32-S3</text>
+<rect x="835" y="466" width="210" height="64" rx="11" fill="#fff" stroke="#d18a63"/><text x="940" y="496">Tool requests</text><text x="940" y="516" class="small">and picture analysis</text>
+<text class="small" x="594" y="91">Idle speech clips</text>
+<text class="small" x="698" y="154">Transcript</text>
+<text class="small" x="695" y="216">Session audio + optional video</text>
+<text class="small" x="371" y="277">Spoken reply</text>
+<text class="small" x="685" y="534">Pictures and results</text>
+<text class="small" x="685" y="431">Requests</text>
+</svg>

@@ -1,0 +1,15 @@
+[package]
+name = "brain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+memory = { path = "../memory" }
+pointer = { path = "../pointer" }
+tokio = { workspace = true, features = ["time", "macros", "rt"] }
+kepler-core = { path = "../kepler-core" }
+anyhow.workspace = true
+
+[lints]
+workspace = true

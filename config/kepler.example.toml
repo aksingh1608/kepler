@@ -1,0 +1,179 @@
+# Kepler configuration.
+# Copy this file to config/kepler.toml and edit it there.
+# config/kepler.toml is gitignored, so local changes stay on this machine.
+
+# The robot's name, used in logs and when it speaks.
+name = "Kepler"
+
+# Default log filter: error, warn, info, debug or trace.
+# The RUST_LOG environment variable overrides this.
+log_level = "info"
+
+# How many events the internal bus buffers per part before
+# slow parts start missing messages.
+bus_capacity = 64
+
+# The eyes: the depth camera and the object detector.
+# Only used when Kepler is built with --features jetson.
+[eyes]
+# Select "dfine_s" or "rf_detr_small". Both use TensorRT FP16.
+detector = "dfine_s"
+rf_detr_model = "models/rfdetr_small_coco/model.onnx"
+# Colour and depth stream modes. If the camera doesn't support a mode
+# exactly, the closest one it supports is used.
+colour_width = 1280
+colour_height = 720
+depth_width = 848
+depth_height = 480
+# Frames per second for both streams.
+fps = 30
+# The D-FINE-S detector's ONNX file (see crates/eyes/README.md). The TensorRT
+# engine is built from it on first run (12 to 16 minutes) and cached next to it.
+model = "models/dfine_s_coco/model.onnx"
+# Objects the detector is less sure of than this (0 to 1) are ignored.
+min_confidence = 0.5
+
+# The screen: a web page showing the live camera picture.
+[screen]
+# Local only. Use an SSH tunnel to view the screen from another machine.
+address = "127.0.0.1:8080"
+# JPEG quality of the live picture, 1 to 100. Lower is smaller and faster
+# over WiFi but blurrier.
+jpeg_quality = 75
+
+# Used with --room, --voice, --chat and --text-chat. Put OPENAI_API_KEY in .env or the environment.
+[openai]
+model = "gpt-4.1-mini"
+speech_model = "gpt-4o-mini-tts"
+transcription_model = "gpt-transcribe"
+voice = "coral"
+
+# Only --voice and --room open the microphone. Capture uses 16 kHz mono S16_LE.
+[ears]
+device = "default"
+# RMS amplitude on the signed 16-bit scale. Raise it in noisy rooms.
+threshold = 600
+# Duration of quiet that ends an utterance, in milliseconds.
+silence_ms = 700
+# Audio kept from before speech starts, so the first word is not cut.
+pre_roll_ms = 300
+# Clips with less speech than this are dropped.
+min_speech_ms = 400
+# "loudness" (threshold above) or "silero": Silero VAD on the CPU. Silero
+# needs the `silero` cargo feature, the model file and ONNX Runtime:
+#   models/silero_vad/silero_vad.onnx from github.com/snakers4/silero-vad
+#   (v6.3, src/silero_vad/data/silero_vad.onnx, MIT, 2,204,103 bytes)
+detector = "loudness"
+# vad_model = "models/silero_vad/silero_vad.onnx"
+# Speech probability that starts speech; it continues above this minus 0.15.
+# vad_threshold = 0.5
+# ONNX Runtime library; empty uses ORT_DYLIB_PATH or the system library.
+# onnxruntime = "/path/to/libonnxruntime.so"
+# ReSpeaker 4 Mic Array: 6 channels, channel 0 is the processed signal.
+# channels = 6
+# channel = 0
+# Software gain for quiet inputs (1-64).
+# gain = 1.0
+# Loudness only: speech must also be this many times the background (0 = off).
+# noise_ratio = 0.0
+# How the raw microphones sit relative to the head, to turn toward a voice.
+# voice_direction = { ahead_deg = 0.0, reversed = false, on_head = false }
+# Enable spoken interruptions only with headphones or echo cancellation.
+barge_in = false
+
+# Spoken replies are played with aplay.
+[mouth]
+device = "default"
+# Software volume 0.01-1.0, for outputs without a mixer control.
+volume = 1.0
+# Extra gain 1-8 for quiet speakers; samples clip at full scale. OpenAI
+# speech peaks about 8 dB below full scale, so about 2.2 uses the whole range.
+gain = 1.0
+
+# Live voice conversation (live_test, companion_test) with OpenAI GPT-Live.
+[live]
+# Who listens, sees and speaks: "openai" or "gemini". Gemini needs GEMINI_API_KEY in .env.
+# Pictures, planning and the wake phrase stay with OpenAI in both cases.
+# backend = "openai"
+# gemini_model = "gemini-live-1"
+# gemini_voice = "Kore"
+# Optional changed-view uploads are limited to active conversations.
+watch = "off"
+frame_hands = false
+# Change after physically moving the base to invalidate old bearings.
+base_id = "fixed"
+watch_max_usd_per_hour = 0.15
+watch_speak = false
+# Live video only between wake and session close. Requires companion-video.
+video = false
+model = "gpt-live-1.1"
+voice = "marin"
+# Empty: a short default built from the name.
+instructions = ""
+# Close the session after this many seconds without speech (5-600).
+idle_secs = 30
+# Keep the microphone open while Kepler speaks. With the ReSpeaker this made
+# Kepler interrupt itself, so it stays off.
+barge_in = false
+# Questions the live model hands off are answered by this model (Responses
+# delegation, billed per token). Empty: nothing answers a hand-off.
+delegate_model = "gpt-6-luna"
+# Reasoning effort for that model: none (fastest), low, medium, high, xhigh
+# or max. Empty: the model's default (medium).
+delegate_effort = "none"
+# How soon the voice answers after you stop speaking: low, medium or high.
+# Empty: the service default.
+speech_eagerness = "high"
+# During live companion sessions, include detected object names and
+# camera-relative positions in text notes sent to OpenAI. No images.
+object_notes = true
+# Opt in to colour images and local facts for look (one image, or three
+# for actions), scan_room (one per stop, normally five per scan) and point_at.
+# The companion saves room labels, angles and times locally, never pictures.
+# Requires Responses delegation. Automatic notes always contain text only.
+look = false
+# Local owner matching in companion_test (requires the owner feature).
+owner_recognition = false
+
+# Follow-me target choice (companion_test).
+# "keep_target" starts with the nearest person and uses position,
+# depth and motion to follow the same track. A miss clears the motion target
+# immediately. Switching requires 500 ms since the last match and a stable
+# replacement for 250 ms. "hold" holds still until one person is left.
+[follow]
+multi_person = "keep_target"
+
+# Record the independent hardware inventory in your local copy.
+# Camera serial is for reference. Set both serial ports by ID below.
+# [devices]
+# neck_serial = "NECK_SERIAL"
+# laser_serial = "LASER_SERIAL"
+# camera_serial = "CAMERA_SERIAL"
+
+# The supervised companion can move as soon as the camera is ready.
+# Leave commented until IDs, mechanics, centre readings, directions and travel
+# are verified. The numbers below are an example, NOT measured calibration.
+# [neck]
+# device = "/dev/serial/by-id/usb-1a86_USB_Single_Serial_NECK_SERIAL-if00"
+# pan = { center = 2048, reversed = false, min_deg = -5, max_deg = 5 }
+# tilt = { center = 2048, reversed = false, min_deg = -5, max_deg = 5 }
+
+# Optional personal settings. See docs/assistant.md before enabling storage.
+# [assistant]
+# memory_dir = "private"
+# monitor_port = 8081
+# personality = "Warm, direct and quietly funny. Use short sentences while I work."
+
+# Optional voice matching for --voice and --room. Requires --features speaker-id.
+# Record your own reference WAVs first. Test the threshold on independent recordings.
+# [speaker]
+# model = "models/speaker/campplus.onnx"
+# samples = ["private/english.wav", "private/german.wav"]
+# threshold = 0.35
+
+# Supervised runs can enable the laser. Isolate USB for laser-free checks.
+# Example device = "/dev/serial/by-id/usb-1a86_USB_Single_Serial_LASER_SERIAL-if00"
+[laser]
+enabled = false
+device = ""
+max_on_secs = 10
