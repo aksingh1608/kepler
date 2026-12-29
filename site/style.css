@@ -60,6 +60,7 @@ td:first-child{width:24%;font-weight:600}
 td:last-child{width:23%;color:var(--green);font-size:14px}
 footer{padding:25px 0 45px;border-top:1px solid var(--rule);flex-wrap:wrap}
 footer span{margin-right:auto}
+footer span a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:950px){
 .lab{grid-template-columns:1fr}
 aside{display:grid;grid-template-columns:1fr 36%;column-gap:24px}
