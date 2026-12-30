@@ -41,7 +41,7 @@ The Rust application integrates the camera SDK, third-party models and hardware 
 
 **Before wake-up**, Silero detects speech locally. Kepler sends speech clips to OpenAI for transcription, **including clips without the wake word**. The Jetson checks whether “Kepler” appears among the first three words of the returned text.
 
-**During a conversation**, OpenAI handles live audio by default. Sessions can also send video, still images for detailed questions, local context and tool results. The optional Gemini Live backend sends audio and images to Google. OpenAI still handles wake transcription and can receive separate picture requests.
+**During a conversation**, OpenAI handles live audio by default. Sessions can also send video, still images for detailed questions, local context and tool results. The optional Gemini Live backend sends audio and images to Google. OpenAI still handles wake transcription and can receive separate picture requests. Kepler sends images to an OpenAI vision model for these requests.
 
 **After a session**, Kepler can send transcript excerpts and saved notes to OpenAI. See [conversation and local storage](docs/assistant.md) for details.
 
@@ -58,6 +58,10 @@ The December 2026 build demonstrated the following behaviours on the robot. Thes
 | Pointer | The operator calibrated the pointer and observed a visible dot. | Some requests produced no light. Low targets can be outside the head’s travel. |
 
 **Software checks only.** Two-person tracking has been tested with simulated observations. Spoken enrolment and hand following still need physical validation. The boot service was installed and left disabled.
+Kepler kept “orange” or accepted “ball” depending on what a simulated second view showed.
+A lamp’s saved name survived a restart, but its location was dropped when the conversation expired.
+
+**Work in progress.** Tests of the dispute check and conversation notes have been limited to still images and software. The robot test has not run yet.
 
 ## Hardware
 

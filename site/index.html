@@ -32,7 +32,7 @@
 <section class="lower" id="build">
 <small>01 &nbsp; / &nbsp; The build</small>
 <h2>Seeing and speaking</h2>
-<p>The Jetson finds people in the camera image and uses depth to track them. The neck turns while Kepler talks. Speech clips go to OpenAI for transcription. When Kepler hears its name, a live session can share sound, video and pictures.</p>
+<p>The Jetson finds people in the camera image and uses depth to track them. The neck turns while Kepler talks. Speech clips go to OpenAI for transcription, and images go to an OpenAI vision model. When Kepler hears its name, a live session can share sound, video and pictures.</p>
 <div class="photos"><figure><img loading="lazy" src="assets/aryan-with-kepler.jpg" alt="Aryan with Kepler"><figcaption>Aryan Kumar Singh with Kepler</figcaption></figure>
 <figure><img loading="lazy" src="assets/kepler-assembled.jpg" alt="The assembled robot on a desk"><figcaption>Black case, orange lid and camera head</figcaption></figure></div></section>
 <section class="lower" id="status">
@@ -49,7 +49,10 @@
 <tr><td>Two-person tracking</td><td>Simulated crossings and missed observations.</td><td>software check only</td></tr>
 <tr><td>Spoken enrollment and hand following</td><td>Physical accuracy still needs testing.</td><td>software check only</td></tr>
 <tr><td>Startup at boot</td><td>The user service was installed and left disabled.</td><td>software check only</td></tr>
+<tr><td>Dispute check</td><td>Kepler kept “orange” or accepted “ball” depending on what a simulated second view showed.</td><td>software check only</td></tr>
+<tr><td>Conversation notes</td><td>A lamp’s saved name survived a restart, but its location was dropped when the conversation expired.</td><td>software check only</td></tr>
 </tbody></table>
+<p>Tests of the dispute check and conversation notes have been limited to still images and software. The robot test has not run yet.</p>
 <p>A study is in preparation.</p>
 </section>
 <footer>
